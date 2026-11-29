@@ -45,6 +45,28 @@
       "sha256": "19765826e3730081cab0b944cdeeeb0df0f6d542f29fd7c28145585dbf328176"
     },
     {
+      "id": "davvarn.ikea_bedroom_office",
+      "name": "IKEA Bedroom, Office, Kids & Outdoor",
+      "description": "IKEA beds, dressers, wardrobes, desks, kids & outdoor furniture (MALM, BRIMNES, RÅDMANSÖ, HEMNES, PAX, NORDLI, ALEX, BEKANT, MARKUS, TROFAST, SNIGLAR, ANTILOP, NÄMMARÖ).",
+      "author": "Davvarn",
+      "submitter": "davvarn",
+      "release": 1,
+      "items": 26,
+      "url": "https://raw.githubusercontent.com/therealMRBK/NextFloor-Plugins/main/packs/davvarn.ikea_bedroom_office.json",
+      "sha256": "b44f7a4405d33a22991403a70c905b2417011b71522d9195c20d333f5de016ee"
+    },
+    {
+      "id": "davvarn.ikea_paintings",
+      "name": "IKEA Paintings & Wall Art",
+      "description": "24 IKEA canvases, framed prints, gallery wall sets (BJÖRKSTA, PJÄTTERYD, RIBBA, RÖDALM, GRÖNBY, KNOPPÄNG) with picture support & MOSSLANDA ledge.",
+      "author": "Davvarn",
+      "submitter": "davvarn",
+      "release": 1,
+      "items": 24,
+      "url": "https://raw.githubusercontent.com/therealMRBK/NextFloor-Plugins/main/packs/davvarn.ikea_paintings.json",
+      "sha256": "00646e5152d3c9c5a0acd50bb69ad8f994e159129b1b37f5bdf3e1f6f1dad18e"
+    },
+    {
       "id": "davvarn.ikea_vitrines",
       "name": "IKEA Display Cabinets & Vitrines",
       "description": "22 IKEA glass-door display cabinets & vitrines (incl. discontinued classics like DETOLF, LIATORP, REGISSÖR, KLINGSBO, BERTBY).",
@@ -54,6 +76,28 @@
       "items": 22,
       "url": "https://raw.githubusercontent.com/therealMRBK/NextFloor-Plugins/main/packs/davvarn.ikea_vitrines.json",
       "sha256": "cc37b0dbfe5b1b47d2b19693b939d168384f7ad821aca0c9c8bd3c4b4923cecc"
+    },
+    {
+      "id": "davvarn.modern_home",
+      "name": "Davvarn Modern Home, Curtains & Maker",
+      "description": "Modern furniture, 6 animated curtains/blinds, asymmetric double kitchen sink, Prusa i3 MK3S+ 3D printer, Philips Hue Playbar & Signe, and acoustic slat walls.",
+      "author": "Davvarn",
+      "submitter": "davvarn",
+      "release": 1,
+      "items": 46,
+      "url": "https://raw.githubusercontent.com/therealMRBK/NextFloor-Plugins/main/packs/davvarn.modern_home.json",
+      "sha256": "0e5e70a61018584fc99a4e1f09719e81c2b96f6d6e600aac8ec88a4a3d4da890"
+    },
+    {
+      "id": "hugo.shapes",
+      "name": "Shapes",
+      "description": "",
+      "author": "Hugo",
+      "submitter": "HugoMoeller",
+      "release": 5,
+      "items": 7,
+      "url": "https://raw.githubusercontent.com/therealMRBK/NextFloor-Plugins/main/packs/hugo.shapes.json",
+      "sha256": "680762d44b12408cace4dd39b33921e03045123d7212258466e69184dcf1aa9b"
     },
     {
       "id": "kallax_5x5",
