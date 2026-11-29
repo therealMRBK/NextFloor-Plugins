@@ -56,6 +56,17 @@
       "sha256": "00646e5152d3c9c5a0acd50bb69ad8f994e159129b1b37f5bdf3e1f6f1dad18e"
     },
     {
+      "id": "davvarn.modern_home",
+      "name": "Davvarn Modern Home, Curtains & Maker",
+      "description": "Modern furniture, 6 animated curtains/blinds, asymmetric double kitchen sink, Prusa i3 MK3S+ 3D printer, Philips Hue Playbar & Signe, and acoustic slat walls.",
+      "author": "Davvarn",
+      "submitter": "davvarn",
+      "release": 1,
+      "items": 46,
+      "url": "https://raw.githubusercontent.com/therealMRBK/NextFloor-Plugins/main/packs/davvarn.modern_home.json",
+      "sha256": "0e5e70a61018584fc99a4e1f09719e81c2b96f6d6e600aac8ec88a4a3d4da890"
+    },
+    {
       "id": "hugo.shapes",
       "name": "Shapes",
       "description": "",
