@@ -67,6 +67,17 @@
       "sha256": "00646e5152d3c9c5a0acd50bb69ad8f994e159129b1b37f5bdf3e1f6f1dad18e"
     },
     {
+      "id": "davvarn.ikea_vitrines",
+      "name": "IKEA Display Cabinets & Vitrines",
+      "description": "22 IKEA glass-door display cabinets & vitrines (incl. discontinued classics like DETOLF, LIATORP, REGISSÖR, KLINGSBO, BERTBY).",
+      "author": "Davvarn",
+      "submitter": "davvarn",
+      "release": 1,
+      "items": 22,
+      "url": "https://raw.githubusercontent.com/therealMRBK/NextFloor-Plugins/main/packs/davvarn.ikea_vitrines.json",
+      "sha256": "cc37b0dbfe5b1b47d2b19693b939d168384f7ad821aca0c9c8bd3c4b4923cecc"
+    },
+    {
       "id": "davvarn.modern_home",
       "name": "Davvarn Modern Home, Curtains & Maker",
       "description": "Modern furniture, 6 animated curtains/blinds, asymmetric double kitchen sink, Prusa i3 MK3S+ 3D printer, Philips Hue Playbar & Signe, and acoustic slat walls.",
