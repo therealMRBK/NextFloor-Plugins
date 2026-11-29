@@ -56,6 +56,17 @@
       "sha256": "b44f7a4405d33a22991403a70c905b2417011b71522d9195c20d333f5de016ee"
     },
     {
+      "id": "davvarn.ikea_living_dining",
+      "name": "IKEA Living Room, Storage & Dining",
+      "description": "IKEA shelving, sofas, armchairs, coffee & dining tables (BILLY, KALLAX, IVAR, BESTÅ, EKET, FJÄLLBO, POÄNG, STRANDMON, DYVLINGE, STOCKHOLM, SKOGSTA, TOBIAS, etc.).",
+      "author": "Davvarn",
+      "submitter": "davvarn",
+      "release": 1,
+      "items": 34,
+      "url": "https://raw.githubusercontent.com/therealMRBK/NextFloor-Plugins/main/packs/davvarn.ikea_living_dining.json",
+      "sha256": "442514bd10b96db78d53a3dc242ce529817c56fd09aa8fa6c9ec563f9d8e92cc"
+    },
+    {
       "id": "davvarn.ikea_paintings",
       "name": "IKEA Paintings & Wall Art",
       "description": "24 IKEA canvases, framed prints, gallery wall sets (BJÖRKSTA, PJÄTTERYD, RIBBA, RÖDALM, GRÖNBY, KNOPPÄNG) with picture support & MOSSLANDA ledge.",
