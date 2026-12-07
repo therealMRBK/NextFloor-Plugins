@@ -54,6 +54,17 @@
   ],
   "packs": [
     {
+      "id": "badheizkoerper",
+      "name": "Badheizkörper elegant",
+      "description": "",
+      "author": "Hugo",
+      "submitter": "HugoMoeller",
+      "release": 2,
+      "items": 1,
+      "url": "https://raw.githubusercontent.com/therealMRBK/NextFloor-Plugins/main/packs/badheizkoerper.json",
+      "sha256": "215f21f491b193e4800f59ceeeea25b1a83ca18462ad790728e433a397739496"
+    },
+    {
       "id": "ca01",
       "name": "Carport",
       "description": "",
