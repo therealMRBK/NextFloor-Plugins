@@ -14,12 +14,12 @@
     {
       "id": "cameras",
       "name": "Cameras",
-      "description": "Security cameras and alarm panels in the plan: a field-of-view wedge that stops at walls and turns red on detection, live picture in a corner window, alarm state with keypad. Own detection sensors per camera. Needs NextFloor 0.28.0.",
+      "description": "Security cameras and alarm panels in the plan: field-of-view wedge that turns red on detection and can fade back over minutes, live picture in a corner window with an optional spotlight toggle (calls toggle on the light you pick), alarm state with keypad. Needs NextFloor 0.28.0.",
       "author": "therealMRBK, Mika2108",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "homepage": "https://github.com/therealMRBK/NextFloor-Plugins/blob/main/plugins/cameras/nextfloor-cameras.js",
-      "url": "https://raw.githubusercontent.com/therealMRBK/NextFloor-Plugins/d9c771793118feb5cf8cc76f9c50b9742c46fc63/plugins/cameras/nextfloor-cameras.js",
-      "sha256": "2926ba0fd3c043efa371e0d81243576fd1818cc8b298e5252130c414ad06d7ba"
+      "url": "https://raw.githubusercontent.com/therealMRBK/NextFloor-Plugins/97d6ab22dce085a79f2ef9fa1ba367722830ae46/plugins/cameras/nextfloor-cameras.js",
+      "sha256": "83e0f807c2e5c6de163f2c4613a1f8a57c2107489aeb52bb6447fd2d4b21e835"
     },
     {
       "id": "alarm-shield",

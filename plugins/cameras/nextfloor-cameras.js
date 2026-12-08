@@ -2,16 +2,20 @@
 //
 // - Cameras (camera.*) get a marker and a field-of-view wedge on the floor that stops at walls. The wedge turns red while
 //   a motion, occupancy or presence sensor of the same device detects something (which kinds count, its brightness and
-//   whether it is shown at all are settings).
+//   whether it is shown at all are settings). Optionally the red fades back to the normal colour over some minutes
+//   after the sensor clears, so the plan shows how long ago the camera last saw something.
 // - A tap on the camera or its wedge opens Home Assistant's own live player (picture-entity card in live view, so
 //   WebRTC/HLS through go2rtc where available) in a small window in the corner, or Home Assistant's camera dialog.
+//   A spotlight (a light or switch picked per camera) gets a button in that window next to "open large"; the wedge
+//   is a little brighter while the light is on.
 // - Alarm panels (alarm_control_panel.*) get a shield marker with their state as Home Assistant shows it; a tap opens
 //   Home Assistant's keypad.
 // - Texts in English, German and French.
 //
 // Place a camera like any device in NextFloor's editor (room → Devices → Place). Its settings (mount, field of view,
 // reach, tilt, detections, what a tap does) are in the device's form; the handle in front of it turns it.
-// Nothing leaves the browser, no services are called and nothing is stored outside the plan.
+// Nothing leaves the browser and nothing is stored outside the plan. The only service ever called is the toggle of the
+// spotlight a user picked for a camera, and only when the button next to the live picture is pressed.
 
 const TEXT = {
   en: {
@@ -41,6 +45,11 @@ const TEXT = {
     wedgeLevel: "Brightness of the field of view (%)",
     wedgeLevelHint: "While it detects something it stays at least half as bright.",
     big: "Open large",
+    fade: "Fade back after a detection (minutes)",
+    fadeHint: "0: red only while it detects. Otherwise the red fades to the normal colour over this time after the sensor clears, so you see how long ago it last triggered. Redraws only follow Home Assistant's updates, so the fade moves in steps of a few minutes.",
+    light: "Spotlight (light or switch)",
+    lightHint: "Optional. Adds a button next to \"Open large\" in the corner window that toggles it. The field of view is a little brighter while it is on.",
+    toggleLight: "Spotlight on/off",
     armed: "Armed",
     disarmed: "Off",
     arming: "Arming",
@@ -74,6 +83,11 @@ const TEXT = {
     wedgeLevel: "Helligkeit des Sichtfelds (%)",
     wedgeLevelHint: "Solange sie etwas erkennt, bleibt es mindestens halb so hell.",
     big: "Groß öffnen",
+    fade: "Nach einer Erkennung ausblenden (Minuten)",
+    fadeHint: "0: rot nur während der Erkennung. Sonst blendet das Rot nach dem Ende der Erkennung über diese Zeit zur normalen Farbe zurück, so siehst du, wie lange der letzte Alarm her ist. Die Ansicht zeichnet nur bei Updates von Home Assistant neu, das Ausblenden geht daher in Schritten von einigen Minuten.",
+    light: "Strahler (Licht oder Schalter)",
+    lightHint: "Optional. Fügt im Eckfenster neben „Groß öffnen“ eine Taste zum Umschalten hinzu. Das Sichtfeld ist etwas heller, solange er an ist.",
+    toggleLight: "Strahler an/aus",
     armed: "Scharf",
     disarmed: "Aus",
     arming: "Wird scharf",
@@ -107,6 +121,11 @@ const TEXT = {
     wedgeLevel: "Luminosité du cône (%)",
     wedgeLevelHint: "Pendant une détection, il garde au moins la moitié de sa luminosité.",
     big: "Ouvrir en grand",
+    fade: "Atténuation après une détection (minutes)",
+    fadeHint: "0 : rouge seulement pendant la détection. Sinon le rouge revient à la couleur normale pendant ce temps après la fin de la détection, pour voir depuis quand elle a réagi. L'affichage ne se redessine qu'aux mises à jour de Home Assistant : l'atténuation avance par paliers de quelques minutes.",
+    light: "Projecteur (lumière ou interrupteur)",
+    lightHint: "Facultatif. Ajoute dans la fenêtre du coin, à côté de « Ouvrir en grand », un bouton pour l'allumer ou l'éteindre. Le cône est un peu plus clair quand il est allumé.",
+    toggleLight: "Projecteur marche/arrêt",
     armed: "Armée",
     disarmed: "Désarmée",
     arming: "Armement",
@@ -161,6 +180,28 @@ function sees(hass, cameraId, kinds, settings) {
 /** The kinds of detection that turn the camera's wedge red. */
 const redKinds = (settings) => Object.keys(KINDS).concat("motion").filter((kind) => settings[`red_${kind}`] !== false);
 
+/** How much of the "just detected" red is left (1 right after the sensor cleared, 0 after `fade_minutes`). 0 when the fade is off. */
+function heat(hass, cameraId, settings, now = Date.now()) {
+  const span = Number(settings.fade_minutes) * 60000;
+  if (!(span > 0)) return 0;
+  const kinds = redKinds(settings);
+  // the time the last detection ended: the newest change of a sensor that is clear now
+  const ended = detectors(hass, cameraId, settings)
+    .filter((d) => kinds.includes(d.kind) && hass.states[d.id]?.state === "off")
+    .map((d) => Date.parse(hass.states[d.id].last_changed))
+    .filter(Number.isFinite);
+  return ended.length ? Math.min(1, Math.max(0, 1 - (now - Math.max(...ended)) / span)) : 0;
+}
+
+/** The spotlight picked for the camera, if there is one. */
+const spotlight = (settings) => (typeof settings?.light === "string" && settings.light ? settings.light : null);
+
+/** Mixes two "#rrggbb" colours: `t` 0 is `a`, 1 is `b`. */
+function mix(a, b, t) {
+  const ch = (hex, i) => Number.parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16);
+  return `#${[0, 1, 2].map((i) => Math.round(ch(a, i) + (ch(b, i) - ch(a, i)) * t).toString(16).padStart(2, "0")).join("")}`;
+}
+
 const DEG = Math.PI / 180;
 
 /** Where the view meets the floor: from `near` to `far`, for a camera `height` m up looking `tilt` degrees down. */
@@ -193,8 +234,8 @@ async function livePlayer(hass, entityId) {
   return img;
 }
 
-/** The window's content: the player and a button that opens Home Assistant's large dialog. It passes every new hass on. */
-function windowContent(player, onBig, label) {
+/** The window's content: the player, a button that opens Home Assistant's large dialog and, with a spotlight, its switch. It passes every new hass on. */
+function windowContent(player, onBig, label, light) {
   const box = document.createElement("div");
   box.style.cssText = "position:relative";
   const big = document.createElement("button");
@@ -204,7 +245,34 @@ function windowContent(player, onBig, label) {
   big.style.cssText = "position:absolute;top:6px;right:6px;z-index:1;border:0;border-radius:6px;padding:2px 8px;background:rgba(0,0,0,.55);color:#fff;font-size:16px;cursor:pointer";
   big.addEventListener("click", onBig);
   box.append(player, big);
-  Object.defineProperty(box, "hass", { set: (hass) => void ("hass" in player && (player.hass = hass)) });
+  let button = null;
+  let hass = light?.hass;
+  if (light) {
+    const entity = light.entity;
+    button = document.createElement("button");
+    button.textContent = "💡";
+    button.title = light.label;
+    button.setAttribute("aria-label", light.label);
+    button.style.cssText = "position:absolute;top:6px;right:44px;z-index:1;border:0;border-radius:6px;padding:2px 8px;color:#fff;font-size:16px;cursor:pointer";
+    button.addEventListener("click", () => hass && hass.callService(entity.split(".")[0], "toggle", { entity_id: entity }));
+    box.append(button);
+  }
+  const paint = () => {
+    if (!button) return;
+    const state = hass?.states[light.entity]?.state;
+    button.style.background = state === "on" ? "rgba(255,193,7,.85)" : "rgba(0,0,0,.55)";
+    button.style.color = state === "on" ? "#000" : "#fff";
+    button.disabled = !state || state === "unavailable";
+    button.setAttribute("aria-pressed", String(state === "on"));
+  };
+  paint();
+  Object.defineProperty(box, "hass", {
+    set: (next) => {
+      hass = next;
+      paint();
+      if ("hass" in player) player.hass = next;
+    },
+  });
   return box;
 }
 
@@ -229,10 +297,13 @@ const camera = {
     { key: "own_vehicle", label: both("ownVehicle"), type: "entity", default: "", domains: ["binary_sensor"] },
     { key: "own_animal", label: both("ownAnimal"), type: "entity", default: "", domains: ["binary_sensor"] },
     { key: "wedge_tap", label: both("wedgeTap"), type: "boolean", default: true, hint: both("wedgeTapHint") },
+    { key: "fade_minutes", label: both("fade"), type: "number", default: 0, min: 0, max: 240, step: 5, hint: both("fadeHint") },
+    { key: "light", label: both("light"), type: "entity", default: "", domains: ["light", "switch"], hint: both("lightHint") },
     { key: "open", label: both("open"), type: "select", default: "corner", options: [["corner", both("corner")], ["dialog", both("dialog")]] },
   ],
   marker: ({ hass, entityId, settings }) => ({ icon: "mdi:cctv", text: "", active: sees(hass, entityId, null, settings) }),
-  watch: ({ hass, entityId, settings }) => detectors(hass, entityId, settings).map((d) => d.id),
+  // sun.sun updates every few minutes: it is what lets the fade move on while no sensor changes
+  watch: ({ hass, entityId, settings }) => [...detectors(hass, entityId, settings).map((d) => d.id), ...(spotlight(settings) ? [spotlight(settings)] : []), ...(Number(settings.fade_minutes) > 0 ? ["sun.sun"] : [])],
   floorWedge: ({ hass, entityId, placement, settings }) => {
     if (settings.wedge === false) return null;
     const dome = settings.mount === "dome";
@@ -242,7 +313,17 @@ const camera = {
     const red = sees(hass, entityId, redKinds(settings), settings);
     // the wedge's brightness; red on a detection stays at least half as bright so it is still seen
     const level = Number(settings.wedge_level) / 100;
-    return { angle: dome ? 360 : Number(settings.fov), reach: far, near, color: red ? "#e5222e" : "#0b4a5c", opacity: red ? 0.85 * Math.max(0.5, level) : 0.7 * level, tapThrough: settings.wedge_tap === false };
+    // a little brighter while the spotlight is on; the red fades into that colour
+    const calm = hass.states[spotlight(settings)]?.state === "on" ? "#14788d" : "#0b4a5c";
+    const hot = red ? 1 : heat(hass, entityId, settings);
+    return {
+      angle: dome ? 360 : Number(settings.fov),
+      reach: far,
+      near,
+      color: mix(calm, "#e5222e", hot),
+      opacity: 0.7 * level + (0.85 * Math.max(0.5, level) - 0.7 * level) * hot,
+      tapThrough: settings.wedge_tap === false,
+    };
   },
   tap: ({ hass, entityId, settings, showWindow, moreInfo }) => {
     if (settings.open === "dialog") {
@@ -264,7 +345,8 @@ const camera = {
         showWindow(null);
         moreInfo();
       };
-      showWindow(windowContent(player, onBig, textOf(hass, "big")), { title });
+      const light = spotlight(settings);
+      showWindow(windowContent(player, onBig, textOf(hass, "big"), light ? { entity: light, hass, label: textOf(hass, "toggleLight") } : null), { title });
     });
     return true;
   },
@@ -304,7 +386,7 @@ const alarm = {
 const plugin = {
   id: "cameras",
   name: "Cameras",
-  version: "1.2.0",
+  version: "1.3.0",
   apiVersion: 1,
   devices: [camera, alarm],
 };
