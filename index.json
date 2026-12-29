@@ -54,6 +54,17 @@
   ],
   "packs": [
     {
+      "id": "aod.sensors",
+      "name": "Occupancy sensors",
+      "description": "Motion, presence, contact, pressure, climate, light and vibration sensors, Bluetooth proxies and a hub, for placing on your plan.",
+      "author": "Area Occupancy Detection",
+      "submitter": "Hankanman",
+      "release": 1,
+      "items": 14,
+      "url": "https://raw.githubusercontent.com/therealMRBK/NextFloor-Plugins/main/packs/aod.sensors.json",
+      "sha256": "8583302abd6cecb68485995e9a6d18fda62377743a92ab88d38b0bf4f72deb56"
+    },
+    {
       "id": "badheizkoerper",
       "name": "Badheizkörper elegant",
       "description": "",
